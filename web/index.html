@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#151311" />
+    <meta name="description" content="quotacut 额度拼片台：为零预算 AI 短剧创作者规划分镜、调度免费额度、管理片段并拼成完整长视频。" />
+    <meta property="og:title" content="quotacut · 额度拼片台" />
+    <meta property="og:description" content="先分镜，再分配额度；生成入库，质检后拼片。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Crect width='1200' height='630' fill='%23151311'/%3E%3Crect x='72' y='72' width='486' height='486' rx='52' fill='%23f06a3a'/%3E%3Cpath d='M168 188h138v254H168zm170 0h138v254H338z' fill='%23151311'/%3E%3Ctext x='612' y='292' fill='%23fff8ef' font-family='Arial,sans-serif' font-size='72' font-weight='700'%3Equotacut%3C/text%3E%3Ctext x='616' y='368' fill='%23c9bfb6' font-family='Arial,sans-serif' font-size='30'%3E%E9%A2%9D%E5%BA%A6%E6%8B%BC%E7%89%87%E5%8F%B0%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f06a3a'/%3E%3Cpath d='M16 14h13v36H16zm19 0h13v36H35z' fill='%23151311'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>quotacut · 额度拼片台</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#dashboard" data-view-link="dashboard" aria-label="返回总览">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span>
+            <strong>quotacut</strong>
+            <small>额度拼片台</small>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span class="save-status" id="saveStatus">本地保存已开启</span>
+          <button class="button button-ghost" id="clearDataButton" type="button">清空本地数据</button>
+        </div>
+      </header>
+
+      <main class="page">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">零预算 · 人工生成 · 可追溯拼片</p>
+            <h1>把每天的免费额度，<em>排成一条片。</em></h1>
+            <p class="hero-copy">先做分镜，再分配平台；每条片段生成后入库、质检，最后按镜号拼成完整长视频。</p>
+          </div>
+          <div class="hero-note">
+            <span class="hero-note-dot"></span>
+            <div>
+              <strong>只做调度，不碰账号</strong>
+              <small>不自动登录、不自动领取、不自动生成。额度与商用规则以各平台官方页面为准。</small>
+            </div>
+          </div>
+        </section>
+
+        <nav class="view-tabs" aria-label="主要模块">
+          <button class="view-tab is-active" data-view-link="dashboard" type="button">总览</button>
+          <button class="view-tab" data-view-link="ledger" type="button">额度台账</button>
+          <button class="view-tab" data-view-link="storyboard" type="button">故事分镜板</button>
+          <button class="view-tab" data-view-link="assets" type="button">视频资产库</button>
+          <button class="view-tab" data-view-link="stitch" type="button">拼片台</button>
+          <button class="view-tab" data-view-link="exports" type="button">导出</button>
+        </nav>
+
+        <section class="view is-visible" data-view="dashboard">
+          <div class="overview-grid">
+            <article class="metric-card metric-card-dark">
+              <div class="metric-label">目标总时长</div>
+              <div class="metric-value" id="metricTargetDuration">03:00</div>
+              <div class="metric-foot" id="metricProjectName">一城一味·三分钟特辑</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">已入库可用</div>
+              <div class="metric-value metric-value-orange" id="metricReadyDuration">00:00</div>
+              <div class="metric-foot" id="metricReadyCount">0 条片段 / 0 镜</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">今日可拍</div>
+              <div class="metric-value" id="metricQuotaShots">0 <small>镜</small></div>
+              <div class="metric-foot" id="metricQuotaSeconds">0 秒额度</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">分镜完成</div>
+              <div class="metric-value" id="metricStoryboardProgress">0%</div>
+              <div class="metric-foot" id="metricStoryboardCount">0 / 0 镜已可用</div>
+            </article>
+          </div>
+
+          <div class="dashboard-layout">
+            <article class="panel intro-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">工作台</p>
+                  <h2>今天先把哪一段接上？</h2>
+                </div>
+                <span class="status-dot-label"><i class="status-dot"></i>本地工作区</span>
+              </div>
+              <div class="workflow-rail">
+                <button type="button" data-view-link="storyboard" class="workflow-step is-current">
+                  <span class="step-number">01</span>
+                  <span><strong>先做分镜</strong><small>锁定角色与镜头节奏</small></span>
+                  <span class="step-arrow">→</span>
+                </button>
+                <button type="button" data-view-link="ledger" class="workflow-step">
+                  <span class="step-number">02</span>
+                  <span><strong>再分额度</strong><small>人物镜锁主力平台，空镜错峰补</small></span>
+                  <span class="step-arrow">→</span>
+                </button>
+                <button type="button" data-view-link="assets" class="workflow-step">
+                  <span class="step-number">03</span>
+                  <span><strong>生成入库</strong><small>生成由你在平台手动完成</small></span>
+                  <span class="step-arrow">→</span>
+                </button>
+                <button type="button" data-view-link="stitch" class="workflow-step">
+                  <span class="step-number">04</span>
+                  <span><strong>质检拼片</strong><small>通过检查，再按顺序预览</small></span>
+                  <span class="step-arrow">↗</span>
+                </button>
+              </div>
+              <div class="principle-box">
+                <span class="principle-icon">!</span>
+                <div><strong>连贯性优先</strong><p>相邻人物特写若跨平台，系统会给出高风险警告。风景、美食、空镜更适合用其他平台的免费额度补位。</p></div>
+              </div>
+            </article>
+
+            <article class="panel today-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">额度快照</p>
+                  <h2>今晚先用掉这些</h2>
+                </div>
+                <button class="text-button" data-view-link="ledger" type="button">查看台账 →</button>
+              </div>
+              <div id="dashboardQuotaList" class="quota-snapshot-list"></div>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div><p class="eyebrow">快速开始</p><h2>先看一个真实案例，再做你的第一块拼片</h2></div>
+            <button class="button button-accent" id="loadSampleButton" type="button">载入《一城一味》真实案例</button>
+          </div>
+          <div class="quick-grid">
+            <article class="quick-card"><span>01</span><strong>一城一味·三分钟特辑（真实案例）</strong><p>27 个镜头、30 条资产记录、完整额度账与质检状态：人物镜在即梦，风景/美食/背影插入镜用 Flow 额度补齐，成片 178.8 秒。</p></article>
+            <article class="quick-card"><span>02</span><strong>提示词即拿即用</strong><p>画风、角色、口音、负面约束自动合成；复制后去平台手动生成。</p></article>
+            <article class="quick-card"><span>03</span><strong>结果留在你的设备</strong><p>项目数据在 localStorage，视频文件在 IndexedDB；刷新页面也不会丢。</p></article>
+          </div>
+        </section>
+
+        <section class="view" data-view="ledger">
+          <div class="section-heading section-heading-tight">
+            <div><p class="eyebrow">额度台账</p><h2>每一分额度，都先安排去处</h2><p>按过期时间排序，今晚过期的排最前。数字仅作示例，以平台页面为准。</p></div>
+            <button class="button button-accent" id="addPlatformButton" type="button">+ 添加平台</button>
+          </div>
+          <div id="platformGrid" class="platform-grid"></div>
+        </section>
+
+        <section class="view" data-view="storyboard">
+          <div class="section-heading section-heading-tight">
+            <div><p class="eyebrow">故事分镜板</p><h2>先把故事排顺，再去拍</h2><p>一条片段只服务一个镜头；不要先囤素材再硬拼。</p></div>
+            <div class="button-row"><button class="button button-ghost" id="copyAllPromptsButton" type="button">复制全部提示词</button><button class="button button-accent" id="addShotButton" type="button">+ 添加镜头</button></div>
+          </div>
+          <div class="story-layout">
+            <aside class="panel project-settings">
+              <div class="panel-header"><div><p class="eyebrow">项目设定</p><h3>统一口径</h3></div><span class="tag">先设定</span></div>
+              <label class="field"><span>项目名</span><input id="projectNameInput" type="text" /></label>
+              <label class="field"><span>目标总时长（秒）</span><input id="targetDurationInput" type="number" min="1" step="1" /></label>
+              <label class="field"><span>画风锁定前缀</span><textarea id="stylePrefixInput" rows="3"></textarea></label>
+              <div class="field-group-heading"><span class="field-group-label">人物角色卡</span><button class="button button-ghost" id="addRoleButton" type="button">+ 新增角色</button></div>
+              <div id="roleCardsList" class="role-cards-list"></div>
+              <label class="field"><span>统一负面约束</span><textarea id="negativeInput" rows="4"></textarea></label>
+              <div class="hint-box">角色卡数量不设上限，会进入每条提示词。人物对白镜头尽量锁同一平台；美食特写、风景空镜、转场再交给其他平台消耗零散额度。</div>
+            </aside>
+            <div class="storyboard-main">
+              <div class="board-toolbar"><div class="board-legend"><span><i class="legend-dot legend-orange"></i>人物对白 / 动作</span><span><i class="legend-dot legend-green"></i>美食 / 风景</span><span><i class="legend-dot legend-blue"></i>转场</span></div><span id="shotCountLabel">0 个镜头</span></div>
+              <div id="shotList" class="shot-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-view="assets">
+          <div class="section-heading section-heading-tight">
+            <div><p class="eyebrow">视频资产库</p><h2>生成完，先把证据留下</h2><p>拖进来或选择本地视频；自动抽取头 / 中 / 尾帧，文件与图片只存本机 IndexedDB，不会上传到任何服务器。</p></div>
+            <label class="button button-accent upload-button">+ 导入视频<input id="videoInput" type="file" accept="video/*" multiple hidden /></label>
+          </div>
+          <div class="dropzone" id="dropzone"><div class="dropzone-icon">↓</div><strong>拖拽视频到这里</strong><span>支持 MP4 / WebM / MOV · 自动读取时长、分辨率并抽取头 / 中 / 尾帧</span></div>
+          <div class="asset-toolbar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="assetSearchInput" type="search" placeholder="搜索文件名、镜头号、平台…" /></label>
+            <select id="assetPlatformFilter" aria-label="按平台筛选"><option value="all">全部平台</option></select>
+            <select id="assetStatusFilter" aria-label="按状态筛选"><option value="all">全部状态</option><option value="usable">可用</option><option value="qc">已生成待质检</option><option value="unused">未绑定镜头</option></select>
+            <select id="assetTypeFilter" aria-label="按镜头类型筛选"><option value="all">全部类型</option><option value="人物对白">人物对白</option><option value="人物动作">人物动作</option><option value="美食特写">美食特写</option><option value="风景空镜">风景空镜</option><option value="转场">转场</option></select>
+          </div>
+          <div id="assetGrid" class="asset-grid"></div>
+        </section>
+
+        <section class="view" data-view="stitch">
+          <div class="section-heading section-heading-tight">
+            <div><p class="eyebrow">拼片台</p><h2>按分镜顺序，检查这条片能不能走</h2><p>只有绑定到“可用”片段的镜头才会进入成片预览。</p></div>
+            <button class="button button-accent" id="playSequenceButton" type="button">▶ 连续预览</button>
+          </div>
+          <div class="stitch-overview">
+            <article class="stitch-total"><span>当前可拼时长</span><strong id="stitchDuration">00:00</strong><small id="stitchTarget">目标 03:00</small></article>
+            <article class="stitch-gap"><span>时长差距</span><strong id="stitchGap">-03:00</strong><small id="stitchGapHint">还缺片段</small></article>
+            <article class="stitch-progress"><span>可用镜头</span><strong id="stitchShotProgress">0 / 0</strong><div class="progress-track"><i id="stitchProgressBar"></i></div></article>
+          </div>
+          <div class="stitch-layout">
+            <article class="panel sequence-panel"><div class="panel-header"><div><p class="eyebrow">序列</p><h3>镜头时间线</h3></div><span class="tag" id="sequenceTag">0 个可拼</span></div><div id="sequenceList" class="sequence-list"></div></article>
+            <aside class="panel warning-panel"><div class="panel-header"><div><p class="eyebrow">风控</p><h3>拼接前看一眼</h3></div><span class="warning-count" id="warningCount">0</span></div><div id="warningList" class="warning-list"></div><div class="preview-box"><video id="previewVideo" controls playsinline></video><div id="previewEmpty" class="preview-empty">点击“连续预览”<br />按镜头顺序模拟成片</div></div></aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="exports">
+          <div class="section-heading section-heading-tight">
+            <div><p class="eyebrow">导出</p><h2>把制作包带走</h2><p>导出的是分镜与资产清单，不会把视频上传到云端。</p></div>
+          </div>
+          <div class="export-grid">
+            <article class="export-card"><span class="export-index">01</span><h3>Markdown 制作包</h3><p>分镜、完整提示词、额度账本、质检表，适合发给协作者或留档。</p><button class="button button-dark" id="exportMarkdownButton" type="button">下载 .md</button></article>
+            <article class="export-card"><span class="export-index">02</span><h3>ffmpeg 拼接脚本</h3><p>同时提供 bash 与 PowerShell：统一转码为 720×1280 / 30fps / 统一音频采样率后拼接。</p><div class="button-row"><button class="button button-dark" id="exportBashButton" type="button">下载 bash</button><button class="button button-dark" id="exportPowerShellButton" type="button">下载 PowerShell</button></div></article>
+            <article class="export-card"><span class="export-index">03</span><h3>项目 JSON</h3><p>迁移分镜、平台台账与资产元数据；视频文件仍需在本机重新导入。</p><button class="button button-dark" id="exportJsonButton" type="button">下载 .json</button></article>
+            <article class="export-card export-card-accent"><span class="export-index">↻</span><h3>从 JSON 恢复</h3><p>导入之前导出的项目 JSON，继续你的本地制作流程。</p><label class="button button-light upload-button">选择 JSON<input id="jsonInput" type="file" accept="application/json,.json" hidden /></label></article>
+          </div>
+        </section>
+      </main>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+      <dialog id="platformDialog" class="modal">
+        <form method="dialog" id="platformForm" class="modal-card">
+          <div class="modal-header"><div><p class="eyebrow">额度台账</p><h3 id="platformDialogTitle">添加平台</h3></div><button class="icon-button" value="cancel" aria-label="关闭">×</button></div>
+          <input id="platformIdInput" type="hidden" />
+          <div class="modal-grid">
+            <label class="field"><span>平台名</span><input id="platformNameInput" required /></label>
+            <label class="field"><span>今日免费积分</span><input id="platformCreditsInput" type="number" min="0" step="1" required /></label>
+            <label class="field"><span>每镜消耗积分</span><input id="platformCostInput" type="number" min="1" step="1" required /></label>
+            <label class="field"><span>每镜秒数</span><input id="platformSecondsInput" type="number" min="1" step="1" required /></label>
+            <label class="field"><span>过期时间</span><input id="platformExpiryInput" type="datetime-local" required /></label>
+            <label class="field"><span>水印情况</span><select id="platformWatermarkInput"><option value="无水印">无水印</option><option value="有水印">有水印</option><option value="视套餐">视套餐</option></select></label>
+            <label class="field"><span>能否商用</span><select id="platformCommercialInput"><option value="可商用">可商用</option><option value="不可商用">不可商用</option><option value="待确认">待确认</option></select></label>
+            <label class="field field-span-2"><span>备注</span><textarea id="platformNoteInput" rows="2"></textarea></label>
+          </div>
+          <div class="modal-footer"><button class="button button-ghost" value="cancel" type="button" id="cancelPlatformButton">取消</button><button class="button button-accent" value="default" type="submit">保存平台</button></div>
+        </form>
+      </dialog>
+      <dialog id="shotDialog" class="modal">
+        <form method="dialog" id="shotForm" class="modal-card modal-card-wide">
+          <div class="modal-header"><div><p class="eyebrow">故事分镜板</p><h3 id="shotDialogTitle">编辑镜头</h3></div><button class="icon-button" value="cancel" aria-label="关闭">×</button></div>
+          <input id="shotIdInput" type="hidden" />
+          <div class="modal-grid">
+            <label class="field"><span>镜号</span><input id="shotNumberInput" type="number" min="1" required /></label>
+            <label class="field"><span>镜头类型</span><select id="shotTypeInput"><option>人物对白</option><option>人物动作</option><option>美食特写</option><option>风景空镜</option><option>转场</option></select></label>
+            <label class="field"><span>目标秒数</span><input id="shotSecondsInput" type="number" min="1" step="1" required /></label>
+            <label class="field"><span>分配平台</span><select id="shotPlatformInput"></select></label>
+            <label class="field field-span-2"><span>场景</span><textarea id="shotSceneInput" rows="2"></textarea></label>
+            <label class="field field-span-2"><span>动作</span><textarea id="shotActionInput" rows="2"></textarea></label>
+            <label class="field field-span-2"><span>台词 / 口音</span><textarea id="shotDialogueInput" rows="2" placeholder="无台词镜头可留空；有台词请注明原生音频与口音"></textarea></label>
+            <div class="field field-span-2 shot-frame-reference-field">
+              <span>首尾帧参考图（可主动上传）</span>
+              <div class="shot-frame-reference-grid">
+                <div class="shot-frame-reference-card">
+                  <div class="shot-frame-reference-preview" id="shotHeadFramePreview"><span>未上传头帧</span></div>
+                  <label class="button button-ghost upload-button">上传头帧<input id="shotHeadFrameInput" type="file" accept="image/*" hidden /></label>
+                </div>
+                <div class="shot-frame-reference-card">
+                  <div class="shot-frame-reference-preview" id="shotTailFramePreview"><span>未上传尾帧</span></div>
+                  <label class="button button-ghost upload-button">上传尾帧<input id="shotTailFrameInput" type="file" accept="image/*" hidden /></label>
+                </div>
+              </div>
+              <small class="shot-frame-reference-hint">这是生成前给平台的构图参考；视频入库后，资产卡还会自动抽取并保存实际头帧 / 尾帧。</small>
+            </div>
+          </div>
+          <div class="modal-footer"><button class="button button-ghost" value="cancel" type="button" id="cancelShotButton">取消</button><button class="button button-accent" value="default" type="submit">保存镜头</button></div>
+        </form>
+      </dialog>
+      <script src="case-data.js"></script>
+      <script src="app.js"></script>
+    </div>
+  </body>
+</html>
